@@ -8,6 +8,7 @@ tags:
   - Public Transport
   - Mobile App
 cover: /images/projects/tfi-app.png
+role: UX Research & Usability
 link: https://medium.com/@ayushramawat29/why-dubliners-hate-the-tfi-app-f7db9b44eac2
 date: 2024-09-01
 ---

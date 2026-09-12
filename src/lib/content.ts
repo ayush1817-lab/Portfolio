@@ -13,8 +13,21 @@ export interface ProjectMeta {
   summary?: string;
   tags?: string[];
   cover?: string;
+  /** True when the `cover` path resolves to a real file under /public. */
+  coverExists: boolean;
   link?: string;
   date?: string;
+  role?: string;
+}
+
+async function fileExists(relativePublicPath?: string): Promise<boolean> {
+  if (!relativePublicPath || !relativePublicPath.startsWith("/")) return false;
+  try {
+    await fs.access(path.join(process.cwd(), "public", relativePublicPath));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function markdownToHtml(markdown: string): Promise<string> {
@@ -28,14 +41,21 @@ async function readProjectFile(filename: string) {
   const { data, content } = matter(raw);
   const slug =
     (data.slug as string | undefined) ?? filename.replace(/\.mdx?$/, "");
+  const cover = data.cover as string | undefined;
+  const rawDate = data.date as string | Date | undefined;
   const meta: ProjectMeta = {
     slug,
     title: (data.title as string) ?? slug,
     summary: data.summary as string | undefined,
     tags: data.tags as string[] | undefined,
-    cover: data.cover as string | undefined,
+    cover,
+    coverExists: await fileExists(cover),
     link: data.link as string | undefined,
-    date: data.date as string | undefined,
+    date:
+      rawDate instanceof Date
+        ? rawDate.toISOString().slice(0, 10)
+        : rawDate,
+    role: data.role as string | undefined,
   };
   return { meta, content };
 }
@@ -69,6 +89,17 @@ export async function getProjectBySlug(
   if (!match) return null;
   const { meta, content } = await readProjectFile(match);
   return { meta, html: await markdownToHtml(content) };
+}
+
+/** Returns the project that follows `slug` in the sorted list, wrapping around. */
+export async function getNextProject(
+  slug: string,
+): Promise<ProjectMeta | null> {
+  const projects = await getAllProjects();
+  if (projects.length < 2) return null;
+  const idx = projects.findIndex((p) => p.slug === slug);
+  if (idx === -1) return null;
+  return projects[(idx + 1) % projects.length];
 }
 
 export async function getAboutHtml(): Promise<string> {

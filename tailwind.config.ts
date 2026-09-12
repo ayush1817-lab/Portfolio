@@ -55,12 +55,22 @@ const config: Config = {
           "0%, 100%": { opacity: "1", transform: "scale(1)" },
           "50%": { opacity: "0.7", transform: "scale(1.1)" },
         },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
+        spinSlow: {
+          from: { transform: "rotate(0deg)" },
+          to: { transform: "rotate(360deg)" },
+        },
       },
       animation: {
         "gentle-up": "gentleSlideUp 0.8s ease-out forwards",
         "gentle-fade": "gentleFade 0.8s ease-out forwards",
         float: "float 2s ease-in-out infinite",
         "pulse-dot": "pulseDot 2s ease-in-out infinite",
+        marquee: "marquee 40s linear infinite",
+        "spin-slow": "spinSlow 18s linear infinite",
       },
     },
   },

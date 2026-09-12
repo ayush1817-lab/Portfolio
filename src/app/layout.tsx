@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Syne, DM_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const syne = Syne({
@@ -18,9 +21,16 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Ayush Ramawat — Product Designer",
-  description:
-    "Crafting AI-powered tools that feel human, not robotic. Product design, systems thinking, and a background in game design and 3D animation.",
+  title: {
+    default: `${site.name} — ${site.role}`,
+    template: `%s — ${site.name}`,
+  },
+  description: site.description,
+  openGraph: {
+    title: `${site.name} — ${site.role}`,
+    description: site.description,
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -41,7 +51,9 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <SiteHeader />
           {children}
+          <SiteFooter />
         </ThemeProvider>
       </body>
     </html>
